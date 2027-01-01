@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大字點餐菜單</title>
+<meta name="claude:search" content="給長輩用的大字點餐菜單。按加號選餐點和份數、選取餐時間、填稱呼，再按綠色按鈕把訂單文字帶到 LINE 傳給店家。畫面是紅色招牌、白底大字和飲料插圖。也可稱為點餐單、飲料訂購頁。">
+<style>
+/* 紅色店招 + 白底大字 + 綠色只用在送出 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1210);--ink:light-dark(#21100d,#fff4ee);--soft:light-dark(#ffe9df,#38201b);--red:#b91c1c;--line:light-dark(#8d6a60,#a98679);--go:#08702f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 22px/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:auto;padding-inline:16px}
+button,input,a.go{font:inherit;color:inherit}
+button,a.go{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #1d6fd1;outline-offset:3px}
+h1,h2,p{margin:0}h2{font-size:28px;font-weight:800;line-height:1.2;margin-bottom:14px}
+section{padding-block:28px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;padding-block:22px}
+header h1{font-size:38px;font-weight:900;line-height:1.1}
+header p{font-size:22px;margin-top:8px}
+header small{display:block;font-size:17px;margin-top:8px}
+</style>
+<header><div class="in"><h1 id="shop"></h1><p>按「＋」選餐點</p><small>目前是範例菜單與價格</small></div></header>
+
+<main id="order">
+<style>
+#items{list-style:none;margin:0;padding:0}
+#items li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 16px;align-items:center;padding:18px max(16px,calc((100% - 728px)/2));border-bottom:2px solid var(--soft)}
+#items li.on{background:var(--soft)}
+#items svg{width:92px;height:108px;grid-row:span 2}
+.nm{font-size:30px;font-weight:800;line-height:1.2}.nm span{display:block;font-size:24px;font-weight:600}
+.qty{display:grid;grid-template-columns:64px minmax(0,72px) 64px;align-items:center;text-align:center}
+.qty b{font-size:36px;font-weight:900}
+.qty button{height:64px;border-radius:16px;border:3px solid var(--red);background:var(--bg);font-size:38px;font-weight:800;line-height:1}
+.qty button.add{background:var(--red);color:#fff}
+.qty button:disabled{border-color:var(--line);opacity:.4;cursor:default}
+</style>
+<ul id="items"></ul>
+
+<style>
+.ask{background:var(--soft)}
+#times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#times button{min-height:68px;border:3px solid var(--line);border-radius:16px;background:var(--bg);font-size:25px;font-weight:700}
+#times button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#who{width:100%;height:68px;border:3px solid var(--line);border-radius:16px;background:var(--bg);font-size:26px;padding-inline:16px}
+label{display:block;font-size:28px;font-weight:800;margin:30px 0 12px}
+</style>
+<section class="ask"><div class="in">
+<h2>什麼時候拿？</h2><div id="times"></div>
+<label for="who">怎麼稱呼您？</label><input id="who" maxlength="20" autocomplete="name" placeholder="例如：王太太">
+</div></section>
+
+<style>
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px;border:0;border-radius:18px;background:var(--go);color:#fff!important;font-size:30px!important;font-weight:900!important;text-decoration:none;text-align:center;padding:10px}
+.plain{width:100%;min-height:64px;margin-top:14px;border:3px solid var(--line);border-radius:18px;background:var(--bg);font-size:24px;font-weight:700}
+#sum{font-size:32px;font-weight:900;margin-bottom:12px}
+#warn,#msg{font-size:24px;font-weight:800;margin-top:14px}
+#warn:empty,#msg:empty{display:none}
+</style>
+<section><div class="in"><p id="sum" aria-live="polite"></p><button class="big" id="next">看一下訂單</button><p id="warn" role="alert"></p></div></section>
+</main>
+
+<main id="check" hidden>
+<style>
+#text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:28px;font-weight:700;background:var(--soft);border-radius:18px;padding:20px;margin-bottom:22px}
+.how{margin:0 0 22px;padding-left:1.4em;font-size:24px}
+</style>
+<section><div class="in">
+<h2 id="ctitle" tabindex="-1">這樣對嗎？</h2>
+<p id="text"></p>
+<ol class="how" id="how"></ol>
+<a class="big" id="send" target="_blank" rel="noopener">用 LINE 傳給老闆</a>
+<button class="plain" id="copy">LINE 沒打開？按這裡複製</button><p id="msg" role="status"></p>
+<button class="plain" id="back">回去修改</button>
+<button class="plain" id="reset">重新點一張</button>
+</div></section>
+</main>
+
+<script>
+{
+// ===== 店家資料：只要改這一段 =====
+const SHOP = '阿嬤飲料店';
+const LINE_ID = '';            // 有 LINE 官方帳號就填 '@帳號'，會直接開老闆的聊天室；留空則由客人選老闆
+const TIMES = ['現在去拿', '中午 12 點', '下午 3 點', '下午 5 點'];
+const MENU = [                 // no 編號、name 品名、price 價格、color 插圖顏色、top 奶泡或奶茶層、pearl 珍珠
+  { no: 1, name: '紅茶', price: 30, color: '#a63a16' },
+  { no: 2, name: '珍珠奶茶', price: 60, color: '#c98d5c', pearl: true },
+  { no: 3, name: '紅茶拿鐵', price: 55, color: '#a8562c', top: '#f6e6d2' },
+  { no: 4, name: '冬瓜茶', price: 30, color: '#6d3413' },
+];
+// ==================================
+
+const $ = id => document.getElementById(id);
+let st = { q: {}, time: '', who: '', view: 'order' };
+const keep = () => window.claude?.hot?.snapshot?.(() => st);
+
+const cup = m => `<svg viewBox="0 0 92 108" aria-hidden="true"><path d="M52 4 L60 2 L53 30 L46 30Z" fill="#b91c1c"/><path d="M17 30H75L67 102Q66 106 62 106H30Q26 106 25 102Z" fill="${m.color}"/>${m.top ? `<path d="M17 30H75L72 58Q58 50 46 58T20 57Z" fill="${m.top}"/>` : ''}<path d="M62 30H75L67 102Q66 106 62 106H55Z" fill="#000" opacity=".13"/>${m.pearl ? [[33,97],[43,99],[53,98],[62,95],[35,87],[46,89],[57,87]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#2b1510"/>`).join('') : ''}<path d="M25 40L30 90" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/><rect x="12" y="23" width="68" height="9" rx="4" fill="#e9c9b8"/></svg>`;
+
+const picked = () => MENU.filter(m => st.q[m.no] > 0);
+const total = () => picked().reduce((s, m) => s + m.price * st.q[m.no], 0);
+const orderText = () => `我要點餐\n${st.who.trim()}\n${picked().map(m => `${m.no} 號 ${m.name}　${st.q[m.no]} 份`).join('\n')}\n拿餐：${st.time}\n共 ${total()} 元`;
+
+function draw() {
+  for (const m of MENU) {
+    const n = st.q[m.no] || 0, li = $('i' + m.no);
+    li.className = n ? 'on' : '';
+    li.querySelector('b').textContent = n;
+    li.querySelector('[data-d="-1"]').disabled = !n;
+    li.querySelector('[data-d="1"]').disabled = n >= 20;
+  }
+  for (const b of $('times').children) b.setAttribute('aria-pressed', b.textContent === st.time);
+  const n = picked().reduce((s, m) => s + st.q[m.no], 0);
+  $('sum').textContent = n ? `${n} 份，共 ${total()} 元` : '還沒有選餐點';
+  const c = st.view === 'check';
+  $('order').hidden = c; $('check').hidden = !c; document.querySelector('header p').hidden = c;
+  if (c) {
+    const t = orderText();
+    $('text').textContent = t;
+    $('send').href = LINE_ID ? `https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(t)}` : `https://line.me/R/share?text=${encodeURIComponent(t)}`;
+  }
+  keep();
+}
+function go(v) { st.view = v; $('msg').textContent = ''; $('warn').textContent = ''; draw(); scrollTo(0, 0); if (v === 'check') $('ctitle').focus({ preventScroll: true }); }
+
+$('shop').textContent = SHOP;
+$('items').innerHTML = MENU.map(m => `<li id="i${m.no}">${cup(m)}<div class="nm">${m.no} 號 ${m.name}<span>${m.price} 元</span></div><div class="qty"><button data-n="${m.no}" data-d="-1" aria-label="${m.name}少一份">−</button><b aria-live="polite">0</b><button class="add" data-n="${m.no}" data-d="1" aria-label="${m.name}多一份">＋</button></div></li>`).join('');
+$('times').innerHTML = TIMES.map(t => `<button>${t}</button>`).join('');
+$('how').innerHTML = (LINE_ID ? ['按下面綠色按鈕', '在 LINE 按「傳送」'] : ['按下面綠色按鈕', '選老闆的名字', '按「傳送」']).concat('老闆回「收到」才算訂好').map(s => `<li>${s}</li>`).join('');
+
+$('items').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.q[b.dataset.n] = Math.min(20, Math.max(0, (st.q[b.dataset.n] || 0) + +b.dataset.d)); $('warn').textContent = ''; draw(); };
+$('times').onclick = e => { const b = e.target.closest('button'); if (b) { st.time = b.textContent; $('warn').textContent = ''; draw(); } };
+$('who').oninput = e => { st.who = e.target.value; try { localStorage.setItem('who', st.who); } catch {} keep(); };
+$('next').onclick = () => {
+  const w = !picked().length ? '請先按「＋」選餐點' : !st.time ? '請選什麼時候拿' : !st.who.trim() ? '請寫您的稱呼' : '';
+  if (w) { $('warn').textContent = w; (w.includes('稱呼') ? $('who') : w.includes('時候') ? $('times').firstChild : $('items').querySelector('.add')).focus(); return; }
+  go('check');
+};
+$('back').onclick = () => go('order');
+$('reset').onclick = () => { st.q = {}; st.time = ''; go('order'); };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(orderText()); $('msg').textContent = '複製好了。請打開老闆的 LINE，貼上後傳送。'; }
+  catch { getSelection().selectAllChildren($('text')); $('msg').textContent = '請長按上面的訂單文字來複製。'; }
+};
+
+const start = d => {
+  if (d?.q) st = { ...st, ...d };
+  else try { st.who = localStorage.getItem('who') || ''; } catch {}
+  $('who').value = st.who; draw();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
