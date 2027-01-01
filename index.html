@@ -3,160 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大字點餐菜單</title>
-<meta name="claude:search" content="給長輩用的大字點餐菜單。按加號選餐點和份數、選取餐時間、填稱呼，再按綠色按鈕把訂單文字帶到 LINE 傳到群組。畫面是紅色招牌、白底大字和飲料插圖。也可稱為點餐單、飲料訂購頁。">
+<title>黃師傅手感餅舖點餐</title>
+<meta name="claude:search" content="黃師傅手感餅舖的大字點餐頁。按加號選貝果和生吐司的口味與數量，自動計算貝果買十送一，選取餐日期和時間，再把訂單帶到 LINE 群組。米白底、紅色緞帶與麵包插圖。也可稱為麵包訂購單。">
 <style>
-/* 紅色店招 + 白底大字 + 綠色只用在送出 */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1210);--ink:light-dark(#21100d,#fff4ee);--soft:light-dark(#ffe9df,#38201b);--red:#b91c1c;--line:light-dark(#8d6a60,#a98679);--go:#08702f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fbf8f1;--ink:#3b2a22;--soft:#f6e6c9;--red:#a82a2a;--line:#96775a;--go:#08702f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 22px/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+html{scroll-padding-top:8px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 22px/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 .in{max-width:760px;margin:auto;padding-inline:16px}
-button,input,a.go{font:inherit;color:inherit}
-button,a.go{cursor:pointer;touch-action:manipulation}
+button,select{font:inherit;color:inherit}
+button,a{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:4px solid #1d6fd1;outline-offset:3px}
-h1,h2,p{margin:0}h2{font-size:28px;font-weight:800;line-height:1.2;margin-bottom:14px}
-section{padding-block:28px}
+h1,h2,p{margin:0}h2{font-size:28px;font-weight:800;line-height:1.2}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:24px 0 20px;text-align:center}
+h1{font-size:clamp(34px,10vw,52px);font-weight:900;line-height:1.1}
+header p{margin-top:8px}
+#jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+#jump a{background:var(--soft);border-radius:18px;padding:12px 6px;color:inherit;text-decoration:none;font-size:25px;font-weight:800;line-height:1.3}
+#jump svg{display:block;height:84px;margin:0 auto 6px;max-width:100%}
+#jump span{display:block;font-size:21px;font-weight:600}
+.rib{background:var(--red);color:#fff;padding-block:16px}
+.rib p{font-size:22px;font-weight:700;margin-top:4px}
+ul{list-style:none;margin:0;padding:0 0 28px}
+li{display:grid;grid-template-columns:minmax(0,1fr) 172px;align-items:center;min-height:80px;padding:10px max(16px,calc((100% - 728px)/2));border-bottom:2px solid var(--soft);font-size:28px;font-weight:800}
+li.on{background:var(--soft)}
+.qty{display:grid;grid-template-columns:60px 52px 60px;align-items:center;text-align:center}
+.qty b{font-size:32px;font-weight:900}
+.qty button{height:60px;border-radius:16px;border:3px solid var(--red);background:#fff;font-size:36px;font-weight:800;line-height:1;padding:0}
+.qty .add{background:var(--red);color:#fff}
+.qty button:disabled{border-color:var(--line);opacity:.4;cursor:default}
+.ask{background:var(--soft);padding-block:28px}
+.pick{display:grid;gap:12px;margin:14px 0 26px}
+#days{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;font-size:28px;font-weight:800;line-height:1.2}
+#time{width:100%;height:72px;margin-top:14px;padding-inline:16px;border:3px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:800 26px/1.2 inherit;font-family:inherit}
+.pick button{min-height:72px;padding:6px 2px;border:3px solid var(--line);border-radius:16px;background:#fff;font-size:25px;font-weight:800;line-height:1.25}
+.pick small{display:block;font-size:19px}
+.pick button:disabled{opacity:.4;cursor:default;text-decoration:line-through}
+.pick button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#bar{position:sticky;bottom:0;background:#fff;border-top:3px solid var(--ink);padding:10px 0 max(12px,env(safe-area-inset-bottom))}
+#sum{font-size:25px;font-weight:900}
+#deal,#warn{font-size:21px;font-weight:800;color:var(--red)}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:68px;margin-top:8px;border:0;border-radius:18px;background:var(--go);color:#fff;font-size:28px;font-weight:900;text-decoration:none;padding:8px}
+.plain{width:100%;min-height:64px;margin-top:14px;border:3px solid var(--line);border-radius:18px;background:#fff;font-size:24px;font-weight:700}
+#check{padding-block:8px 32px}
+#text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:26px;font-weight:700;background:var(--soft);border-radius:18px;padding:20px;margin-top:14px}
+#how{margin:20px 0;padding-left:1.4em;font-size:24px}#how li{display:list-item;min-height:0;border:0;padding:0;font-size:24px;font-weight:600}
+#msg{font-weight:800;margin-top:14px}
+#deal:empty,#warn:empty,#msg:empty{display:none}
 </style>
 </head>
 <body>
-<style>
-header{background:var(--red);color:#fff;padding-block:22px}
-header h1{font-size:38px;font-weight:900;line-height:1.1}
-header p{font-size:22px;margin-top:8px}
-header small{display:block;font-size:17px;margin-top:8px}
-</style>
-<header><div class="in"><h1 id="shop"></h1><p>按「＋」選餐點</p><small>目前是範例菜單與價格</small></div></header>
-
+<header><div class="in"><h1 id="shop"></h1><p id="tip">按「＋」選口味</p>
+<nav id="jump"></nav></div></header>
 <main id="order">
-<style>
-#items{list-style:none;margin:0;padding:0}
-#items li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 16px;align-items:center;padding:18px max(16px,calc((100% - 728px)/2));border-bottom:2px solid var(--soft)}
-#items li.on{background:var(--soft)}
-#items svg{width:92px;height:108px;grid-row:span 2}
-.nm{font-size:30px;font-weight:800;line-height:1.2}.nm span{display:block;font-size:24px;font-weight:600}
-.qty{display:grid;grid-template-columns:64px minmax(0,72px) 64px;align-items:center;text-align:center}
-.qty b{font-size:36px;font-weight:900}
-.qty button{height:64px;border-radius:16px;border:3px solid var(--red);background:var(--bg);font-size:38px;font-weight:800;line-height:1}
-.qty button.add{background:var(--red);color:#fff}
-.qty button:disabled{border-color:var(--line);opacity:.4;cursor:default}
-</style>
-<ul id="items"></ul>
-
-<style>
-.ask{background:var(--soft)}
-#times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#times button{min-height:68px;border:3px solid var(--line);border-radius:16px;background:var(--bg);font-size:25px;font-weight:700}
-#times button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-#who{width:100%;height:68px;border:3px solid var(--line);border-radius:16px;background:var(--bg);font-size:26px;padding-inline:16px}
-label{display:block;font-size:28px;font-weight:800;margin:30px 0 12px}
-</style>
+<div id="lists"></div>
 <section class="ask"><div class="in">
-<h2>什麼時候拿？</h2><div id="times"></div>
-<label for="who">怎麼稱呼您？</label><input id="who" maxlength="20" autocomplete="name" placeholder="例如：王太太">
+<h2>哪一天拿？</h2><div id="days" class="pick"></div>
+<label for="time">幾點拿？</label><select id="time"></select>
 </div></section>
-
-<style>
-.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px;border:0;border-radius:18px;background:var(--go);color:#fff!important;font-size:30px!important;font-weight:900!important;text-decoration:none;text-align:center;padding:10px}
-.plain{width:100%;min-height:64px;margin-top:14px;border:3px solid var(--line);border-radius:18px;background:var(--bg);font-size:24px;font-weight:700}
-#sum{font-size:32px;font-weight:900;margin-bottom:12px}
-#warn,#msg{font-size:24px;font-weight:800;margin-top:14px}
-#warn:empty,#msg:empty{display:none}
-</style>
-<section><div class="in"><p id="sum" aria-live="polite"></p><button class="big" id="next">看一下訂單</button><p id="warn" role="alert"></p></div></section>
+<div id="bar"><div class="in"><p id="sum" aria-live="polite"></p><p id="deal" aria-live="polite"></p><p id="warn" role="alert"></p><button class="big" id="next">看一下訂單</button></div></div>
 </main>
-
-<main id="check" hidden>
-<style>
-#text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:28px;font-weight:700;background:var(--soft);border-radius:18px;padding:20px;margin-bottom:22px}
-.how{margin:0 0 22px;padding-left:1.4em;font-size:24px}
-</style>
-<section><div class="in">
-<h2 id="ctitle" tabindex="-1">這樣對嗎？</h2>
-<p id="text"></p>
-<ol class="how" id="how"></ol>
+<main id="check" hidden><div class="in">
+<h2 id="ctitle" tabindex="-1">這樣對嗎？</h2><p id="text"></p><ol id="how"></ol>
 <a class="big" id="send" target="_blank" rel="noopener">用 LINE 傳到群組</a>
 <button class="plain" id="copy">LINE 沒打開？按這裡複製</button><p id="msg" role="status"></p>
 <button class="plain" id="back">回去修改</button>
 <button class="plain" id="reset">重新點一張</button>
-</div></section>
-</main>
-
+</div></main>
 <script>
 {
 // ===== 店家資料：只要改這一段 =====
-const SHOP = '阿嬤飲料店';
-const GROUP = '點餐的群組';      // 改成 LINE 群組名稱，客人會看到「選〇〇」
-const LINE_ID = '';            // 有 LINE 官方帳號就填 '@帳號'，會直接開老闆的聊天室；留空則由客人選群組
-const TIMES = ['現在去拿', '中午 12 點', '下午 3 點', '下午 5 點'];
-const MENU = [                 // no 編號、name 品名、price 價格、color 插圖顏色、top 奶泡或奶茶層、pearl 珍珠
-  { no: 1, name: '紅茶', price: 30, color: '#a63a16' },
-  { no: 2, name: '珍珠奶茶', price: 60, color: '#c98d5c', pearl: true },
-  { no: 3, name: '紅茶拿鐵', price: 55, color: '#a8562c', top: '#f6e6d2' },
-  { no: 4, name: '冬瓜茶', price: 30, color: '#6d3413' },
+const SHOP = '黃師傅手感餅舖';
+const GROUP = '我們的群組';                 // 客人會看到：選「我們的群組」
+const OPEN = 8, CLOSE = 20;                 // 可以取餐的時間：早上 8 點到晚上 8 點，每半小時一格
+const MENU = [
+  { id: 'bagel', name: '貝果', price: 45, unit: '個', buy: 10,   // buy: 10 = 買十送一，口味可混搭
+    flavors: ['原味', '咖啡', '起士', '椰香', '南瓜子', '水蜜桃', '火龍果', '生機枸杞', '花生', '巧克力', '黑芝麻', '全麥', '亞麻籽', '芒果', '鳳梨', '法蘭酥', '小蕃茄', '蔓越莓', '蜜紅豆'] },
+  { id: 'toast', name: '生吐司', price: 120, unit: '條',
+    flavors: ['原味', '奶黃', '花生', '葡萄', '蜜紅豆', '黑芝麻', '全麥', '法蘭酥'] },
 ];
 // ==================================
-
-const $ = id => document.getElementById(id);
-let st = { q: {}, time: '', who: '', view: 'order' };
-const keep = () => window.claude?.hot?.snapshot?.(() => st);
-
-const cup = m => `<svg viewBox="0 0 92 108" aria-hidden="true"><path d="M52 4 L60 2 L53 30 L46 30Z" fill="#b91c1c"/><path d="M17 30H75L67 102Q66 106 62 106H30Q26 106 25 102Z" fill="${m.color}"/>${m.top ? `<path d="M17 30H75L72 58Q58 50 46 58T20 57Z" fill="${m.top}"/>` : ''}<path d="M62 30H75L67 102Q66 106 62 106H55Z" fill="#000" opacity=".13"/>${m.pearl ? [[33,97],[43,99],[53,98],[62,95],[35,87],[46,89],[57,87]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#2b1510"/>`).join('') : ''}<path d="M25 40L30 90" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/><rect x="12" y="23" width="68" height="9" rx="4" fill="#e9c9b8"/></svg>`;
-
-const picked = () => MENU.filter(m => st.q[m.no] > 0);
-const total = () => picked().reduce((s, m) => s + m.price * st.q[m.no], 0);
-const orderText = () => `我要點餐\n${st.who.trim()}\n${picked().map(m => `${m.no} 號 ${m.name}　${st.q[m.no]} 份`).join('\n')}\n拿餐：${st.time}\n共 ${total()} 元`;
+const ART = {
+  bagel: '<svg viewBox="0 0 120 84" aria-hidden="true"><ellipse cx="60" cy="76" rx="50" ry="6" fill="#dcc49c"/><path fill-rule="evenodd" d="M60 6C95 6 114 22 114 43S94 78 60 78 6 64 6 43 25 6 60 6ZM60 31C47 31 41 36 41 42S48 51 60 51 79 48 79 42 73 31 60 31Z" fill="#d98a3d"/><path d="M10 52C20 72 40 78 60 78S102 72 110 52C98 66 80 69 60 69S22 66 10 52Z" fill="#b5672a"/><path d="M24 34C32 20 46 15 62 15" fill="none" stroke="#f3c583" stroke-width="6" stroke-linecap="round"/><g fill="#fff3d6"><ellipse cx="78" cy="21" rx="4" ry="2.3"/><ellipse cx="93" cy="31" rx="4" ry="2.3" transform="rotate(40 93 31)"/><ellipse cx="94" cy="48" rx="4" ry="2.3" transform="rotate(-50 94 48)"/><ellipse cx="74" cy="60" rx="4" ry="2.3"/><ellipse cx="46" cy="60" rx="4" ry="2.3" transform="rotate(20 46 60)"/><ellipse cx="27" cy="48" rx="4" ry="2.3" transform="rotate(50 27 48)"/></g></svg>',
+  toast: '<svg viewBox="0 0 120 84" aria-hidden="true"><ellipse cx="60" cy="77" rx="52" ry="5" fill="#dcc49c"/><path d="M14 76V38C4 32 6 12 26 12H82V76Z" fill="#c97a34"/><path d="M26 12H82V22H22C14 22 10 28 10 32 5 22 12 12 26 12Z" fill="#e5a257"/><path d="M52 76V38C42 32 44 10 64 10H96C116 10 118 32 108 38V76Z" fill="#a95f26"/><path d="M58 71V35C49 30 52 16 65 16H95C108 16 111 30 102 35V71Z" fill="#fff0cf"/><g fill="#efd6a5"><circle cx="70" cy="30" r="2.5"/><circle cx="88" cy="38" r="3"/><circle cx="72" cy="52" r="3"/><circle cx="92" cy="58" r="2.5"/></g></svg>',
+};
+const TIMES = Array.from({ length: (CLOSE - OPEN) * 2 + 1 }, (_, i) => {
+  const t = OPEN + i / 2, h = Math.floor(t);
+  return [t, `${h < 12 ? '早上' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上'} ${h > 12 ? h - 12 : h} 點${t % 1 ? '半' : ''}`];
+});
+const $ = id => document.getElementById(id), MAX = 99;
+let st = { q: {}, day: '', part: '', view: 'order' };
+const key = (m, f) => m.id + ':' + f;
+const count = m => m.flavors.reduce((s, f) => s + (st.q[key(m, f)] || 0), 0);
+const free = m => m.buy ? Math.floor(count(m) / (m.buy + 1)) : 0;
+const cost = m => (count(m) - free(m)) * m.price;
+const total = () => MENU.reduce((s, m) => s + cost(m), 0);
+const days = () => ['今天', '明天', '後天'].map((n, i) => { const d = new Date(); d.setDate(d.getDate() + i); return [n, `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`]; });
+const orderText = () => ['我要點餐', ...MENU.filter(count).flatMap(m => ['', `【${m.name}】`, ...m.flavors.filter(f => st.q[key(m, f)]).map(f => `${f}　${st.q[key(m, f)]} ${m.unit}`), `小計 ${count(m)} ${m.unit}${free(m) ? `（送 ${free(m)} ${m.unit}）` : ''}　${cost(m)} 元`]), '', `拿餐：${st.day} ${st.part}`, `總共 ${total()} 元`].join('\n');
 
 function draw() {
-  for (const m of MENU) {
-    const n = st.q[m.no] || 0, li = $('i' + m.no);
-    li.className = n ? 'on' : '';
-    li.querySelector('b').textContent = n;
-    li.querySelector('[data-d="-1"]').disabled = !n;
-    li.querySelector('[data-d="1"]').disabled = n >= 20;
+  for (const li of document.querySelectorAll('#lists li')) {
+    const n = st.q[li.dataset.k] || 0;
+    li.className = n ? 'on' : ''; li.querySelector('b').textContent = n;
+    li.querySelector('[data-d="-1"]').disabled = !n; li.querySelector('.add').disabled = n >= MAX;
   }
-  for (const b of $('times').children) b.setAttribute('aria-pressed', b.textContent === st.time);
-  const n = picked().reduce((s, m) => s + st.q[m.no], 0);
-  $('sum').textContent = n ? `${n} 份，共 ${total()} 元` : '還沒有選餐點';
+  const ds = days(), hour = new Date().getHours() + new Date().getMinutes() / 60, closed = hour >= TIMES[TIMES.length - 1][0];
+  if (!ds.some(d => d[1] === st.day) || (closed && st.day === ds[0][1])) st.day = '';
+  const past = t => st.day === ds[0][1] && hour >= t[0];   // 今天已經過去的時間不能選
+  if (TIMES.some(t => t[1] === st.part && past(t))) st.part = '';
+  $('days').innerHTML = ds.map((d, i) => `<button data-v="${d[1]}" ${closed && !i ? 'disabled' : ''} aria-pressed="${d[1] === st.day}">${d[0]}<small>${d[1]}</small></button>`).join('');
+  $('time').innerHTML = '<option value="">按這裡選時間</option>' + TIMES.filter(t => !past(t)).map(t => `<option ${t[1] === st.part ? 'selected' : ''}>${t[1]}</option>`).join('');
+  const has = MENU.filter(count);
+  $('sum').textContent = has.length ? has.map(m => `${m.name} ${count(m)} ${m.unit}`).join('、') + `，共 ${total()} 元` : '還沒有選';
+  $('deal').textContent = MENU.filter(m => m.buy && count(m)).map(m => count(m) % (m.buy + 1) === m.buy ? `再選 1 ${m.unit}${m.name}，免費送您！` : free(m) ? `${m.name}已經送您 ${free(m)} ${m.unit}` : '').join('');
+  if (st.view === 'check' && (!st.day || !st.part)) { st.view = 'order'; $('warn').textContent = '取餐時間過了，請重新選'; }
   const c = st.view === 'check';
-  $('order').hidden = c; $('check').hidden = !c; document.querySelector('header p').hidden = c;
-  if (c) {
-    const t = orderText();
-    $('text').textContent = t;
-    $('send').href = LINE_ID ? `https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(t)}` : `https://line.me/R/share?text=${encodeURIComponent(t)}`;
-  }
-  keep();
+  $('order').hidden = $('jump').hidden = $('tip').hidden = c; $('check').hidden = !c;
+  if (c) { $('text').textContent = orderText(); $('send').href = 'https://line.me/R/share?text=' + encodeURIComponent(orderText()); }
+  window.claude?.hot?.snapshot?.(() => st);
 }
-function go(v) { st.view = v; $('msg').textContent = ''; $('warn').textContent = ''; draw(); scrollTo(0, 0); if (v === 'check') $('ctitle').focus({ preventScroll: true }); }
+function go(v) { st.view = v; $('msg').textContent = $('warn').textContent = ''; draw(); scrollTo(0, 0); if (v === 'check') $('ctitle').focus({ preventScroll: true }); }
 
 $('shop').textContent = SHOP;
-if (LINE_ID) $('send').textContent = '用 LINE 傳給老闆';
-$('items').innerHTML = MENU.map(m => `<li id="i${m.no}">${cup(m)}<div class="nm">${m.no} 號 ${m.name}<span>${m.price} 元</span></div><div class="qty"><button data-n="${m.no}" data-d="-1" aria-label="${m.name}少一份">−</button><b aria-live="polite">0</b><button class="add" data-n="${m.no}" data-d="1" aria-label="${m.name}多一份">＋</button></div></li>`).join('');
-$('times').innerHTML = TIMES.map(t => `<button>${t}</button>`).join('');
-$('how').innerHTML = (LINE_ID ? ['按下面綠色按鈕', '在 LINE 按「傳送」'] : ['按下面綠色按鈕', `選「${GROUP}」`, '按「傳送」']).concat('老闆回「收到」才算訂好').map(s => `<li>${s}</li>`).join('');
+$('jump').innerHTML = MENU.map(m => `<a href="#${m.id}">${ART[m.id]}${m.name}<span>${m.price} 元 / ${m.unit}</span></a>`).join('');
+$('lists').innerHTML = MENU.map(m => `<section id="${m.id}"><div class="rib"><div class="in"><h2>${m.name}　${m.price} 元 / ${m.unit}</h2>${m.buy ? '<p>買十送一：選 11 個，只算 10 個的錢</p>' : ''}</div></div><ul>${m.flavors.map(f => `<li data-k="${key(m, f)}">${f}<div class="qty"><button data-d="-1" aria-label="${f}${m.name}少一${m.unit}">−</button><b>0</b><button class="add" data-d="1" aria-label="${f}${m.name}多一${m.unit}">＋</button></div></li>`).join('')}</ul></section>`).join('');
+$('how').innerHTML = ['按下面綠色按鈕', `選「${GROUP}」`, '按「傳送」', '老闆回「收到」才算訂好'].map(s => `<li>${s}</li>`).join('');
 
-$('items').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.q[b.dataset.n] = Math.min(20, Math.max(0, (st.q[b.dataset.n] || 0) + +b.dataset.d)); $('warn').textContent = ''; draw(); };
-$('times').onclick = e => { const b = e.target.closest('button'); if (b) { st.time = b.textContent; $('warn').textContent = ''; draw(); } };
-$('who').oninput = e => { st.who = e.target.value; try { localStorage.setItem('who', st.who); } catch {} keep(); };
+$('lists').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.closest('li').dataset.k; st.q[k] = Math.min(MAX, Math.max(0, (st.q[k] || 0) + +b.dataset.d)); $('warn').textContent = ''; draw(); };
+$('time').onchange = e => { st.part = e.target.value; $('warn').textContent = ''; draw(); };
+$('days').onclick = e => { const b = e.target.closest('button'); if (b) { st.day = b.dataset.v; $('warn').textContent = ''; draw(); } };
 $('next').onclick = () => {
-  const w = !picked().length ? '請先按「＋」選餐點' : !st.time ? '請選什麼時候拿' : !st.who.trim() ? '請寫您的稱呼' : '';
-  if (w) { $('warn').textContent = w; (w.includes('稱呼') ? $('who') : w.includes('時候') ? $('times').firstChild : $('items').querySelector('.add')).focus(); return; }
+  draw();
+  const [w, el] = !MENU.some(count) ? ['請先按「＋」選口味', $('lists')] : !st.day ? ['請選哪一天拿', $('days')] : !st.part ? ['請選幾點拿', $('time')] : [];
+  if (w) { $('warn').textContent = w; el.scrollIntoView({ block: el === $('lists') ? 'start' : 'center' }); return; }
   go('check');
 };
 $('back').onclick = () => go('order');
-$('reset').onclick = () => { st.q = {}; st.time = ''; go('order'); };
+$('reset').onclick = () => { st.q = {}; st.day = st.part = ''; go('order'); };
 $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(orderText()); $('msg').textContent = `複製好了。請打開 LINE 的「${LINE_ID ? '老闆' : GROUP}」，貼上後傳送。`; }
+  try { await navigator.clipboard.writeText(orderText()); $('msg').textContent = `複製好了。請打開 LINE 的「${GROUP}」，貼上後傳送。`; }
   catch { getSelection().selectAllChildren($('text')); $('msg').textContent = '請長按上面的訂單文字來複製。'; }
 };
-
-const start = d => {
-  if (d?.q) st = { ...st, ...d };
-  else try { st.who = localStorage.getItem('who') || ''; } catch {}
-  $('who').value = st.who; draw();
-};
+const start = d => { if (d?.q) st = { ...st, ...d }; draw(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
 </script>
